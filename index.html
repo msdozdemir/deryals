@@ -1,0 +1,590 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--c-navy:#0d2137;--c-blue:#1a56db;--c-blue-light:#dbeafe;--c-teal:#0891b2;
+--c-teal-light:#cffafe;--c-green:#15803d;--c-green-light:#dcfce7;
+--c-amber:#b45309;--c-amber-light:#fef3c7;--c-red:#dc2626;--c-red-light:#fee2e2;
+--c-gray:#6b7280;--c-bg:#f0f4f8;--c-white:#ffffff;
+--c-border:#e2e8f0;--c-text:#1e293b;--c-muted:#64748b;
+}
+body{font-family:'Sora',sans-serif;background:var(--c-bg);color:var(--c-text);min-height:100vh;font-size:14px}
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex;flex-direction:column}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:8px;border:none;font-family:'Sora',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .15s}
+.btn-primary{background:var(--c-blue);color:#fff}
+.btn-primary:hover{background:#1d4ed8}
+.btn-secondary{background:var(--c-white);color:var(--c-text);border:1.5px solid var(--c-border)}
+.btn-secondary:hover{background:var(--c-bg)}
+.btn-sm{padding:6px 14px;font-size:13px}
+.card{background:var(--c-white);border-radius:12px;border:1px solid var(--c-border);padding:20px}
+input[type=text],input[type=password],input[type=email],textarea{width:100%;padding:10px 14px;border:1.5px solid var(--c-border);border-radius:8px;font-family:'Sora',sans-serif;font-size:14px;outline:none;transition:border-color .15s;background:var(--c-white);color:var(--c-text)}
+input:focus,textarea:focus{border-color:var(--c-blue)}
+label{font-size:13px;font-weight:500;color:var(--c-muted);display:block;margin-bottom:6px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.badge-blue{background:var(--c-blue-light);color:var(--c-blue)}
+.badge-green{background:var(--c-green-light);color:var(--c-green)}
+.badge-amber{background:var(--c-amber-light);color:var(--c-amber)}
+.badge-red{background:var(--c-red-light);color:var(--c-red)}
+.badge-teal{background:var(--c-teal-light);color:var(--c-teal)}
+.err{color:var(--c-red);font-size:13px;margin-top:6px}
+.audio-player{background:#f0f9ff;border:1.5px solid #bae6fd;border-radius:12px;padding:16px}
+.voice-btn{padding:7px 16px;border-radius:20px;border:1.5px solid #bae6fd;background:#fff;color:#0369a1;font-size:13px;font-family:'Sora',sans-serif;cursor:pointer;font-weight:500;transition:all .15s}
+.voice-btn.selected{background:#1a56db;color:#fff;border-color:#1a56db}
+.voice-btn:hover:not(.selected){background:#e0f2fe}
+.play-btn{width:44px;height:44px;border-radius:50%;border:none;background:#1a56db;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.play-btn:hover{background:#1d4ed8;transform:scale(1.05)}
+.play-btn:disabled{background:#94a3b8;cursor:not-allowed;transform:none}
+.progress-track{flex:1;height:8px;background:#dbeafe;border-radius:4px;cursor:pointer;position:relative;overflow:hidden}
+.progress-fill{height:100%;background:#1a56db;border-radius:4px;transition:width .1s linear;pointer-events:none}
+</style>
+
+<!-- LOGIN -->
+<div id="screen-login" class="screen active" style="align-items:center;justify-content:center;background:linear-gradient(135deg,#0d2137 0%,#1a3a5c 60%,#0e4f7a 100%);padding:20px;min-height:100vh">
+<div style="text-align:center;margin-bottom:32px">
+  <div style="font-family:'Lora',serif;font-size:32px;font-weight:500;color:#fff;letter-spacing:-0.5px">FSM Listening Lab</div>
+  <div style="color:#94a3b8;font-size:14px;margin-top:6px">Fatih Sultan Mehmet Vakıf Üniversitesi</div>
+</div>
+<div style="display:flex;gap:12px;margin-bottom:28px">
+  <button class="btn" id="tab-student" onclick="switchTab('student')" style="background:#fff;color:#0d2137;font-weight:600;border-radius:8px;padding:10px 24px">Student</button>
+  <button class="btn" id="tab-teacher" onclick="switchTab('teacher')" style="background:rgba(255,255,255,0.15);color:#fff;border:1.5px solid rgba(255,255,255,0.3);border-radius:8px;padding:10px 24px">Teacher</button>
+</div>
+<div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:16px;padding:28px;width:100%;max-width:420px">
+  <div id="student-login">
+    <div style="color:#fff;font-size:18px;font-weight:500;margin-bottom:18px">Student Login</div>
+    <label style="color:#94a3b8">Student Email</label>
+    <input type="email" id="student-email" placeholder="yourname@stu.fsm.edu.tr" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);color:#fff" oninput="clearErr()">
+    <div style="color:#94a3b8;font-size:12px;margin-top:6px">Only @stu.fsm.edu.tr emails accepted</div>
+    <div id="student-err" class="err" style="color:#fca5a5"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:16px;justify-content:center;padding:12px" onclick="studentLogin()">Enter</button>
+  </div>
+  <div id="teacher-login" style="display:none">
+    <div style="color:#fff;font-size:18px;font-weight:500;margin-bottom:18px">Teacher Login</div>
+    <label style="color:#94a3b8">Username</label>
+    <input type="text" id="teacher-user" placeholder="fsmteacher" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);color:#fff;margin-bottom:14px">
+    <label style="color:#94a3b8">Password</label>
+    <input type="password" id="teacher-pass" placeholder="••••" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);color:#fff">
+    <div id="teacher-err" class="err" style="color:#fca5a5"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:16px;justify-content:center;padding:12px" onclick="teacherLogin()">Login</button>
+  </div>
+</div>
+<div id="voice-status" style="margin-top:20px;color:#94a3b8;font-size:12px;text-align:center"></div>
+</div>
+
+<!-- STUDENT DASHBOARD -->
+<div id="screen-student" class="screen" style="background:var(--c-bg)">
+<div style="background:var(--c-navy);color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between">
+  <div>
+    <div style="font-family:'Lora',serif;font-size:20px;font-weight:500">FSM Listening Lab</div>
+    <div style="color:#94a3b8;font-size:13px" id="student-welcome"></div>
+  </div>
+  <button class="btn" onclick="logout()" style="background:rgba(255,255,255,0.12);color:#fff;font-size:13px;padding:7px 16px">Log out</button>
+</div>
+<div style="padding:20px;max-width:900px;margin:0 auto;width:100%">
+  <div style="font-size:18px;font-weight:600;margin-bottom:4px">Listening Activities</div>
+  <div style="color:var(--c-muted);font-size:13px;margin-bottom:20px">20 activities · 10 minutes each · Upper-Intermediate</div>
+  <div id="voice-notice" style="background:#fefce8;border:1px solid #fde68a;border-radius:10px;padding:12px 16px;margin-bottom:18px;font-size:13px;color:#92400e;display:none"></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px" id="activity-grid"></div>
+</div>
+</div>
+
+<!-- ACTIVITY SCREEN -->
+<div id="screen-activity" class="screen" style="background:var(--c-bg)">
+<div style="background:var(--c-navy);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10">
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="btn" onclick="exitActivity()" style="background:rgba(255,255,255,0.12);color:#fff;font-size:13px;padding:6px 14px">← Back</button>
+    <div id="act-title" style="color:#fff;font-weight:500;font-size:15px"></div>
+  </div>
+  <div id="timer-box" style="background:#1e40af;color:#fff;border-radius:8px;padding:8px 16px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;min-width:80px;text-align:center">10:00</div>
+</div>
+<div style="padding:20px;max-width:760px;margin:0 auto;width:100%;padding-bottom:60px" id="activity-content"></div>
+</div>
+
+<!-- TEACHER DASHBOARD -->
+<div id="screen-teacher" class="screen" style="background:var(--c-bg)">
+<div style="background:var(--c-navy);color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between">
+  <div>
+    <div style="font-family:'Lora',serif;font-size:20px;font-weight:500">Teacher Dashboard</div>
+    <div style="color:#94a3b8;font-size:13px">FSM Listening Lab — Monitoring</div>
+  </div>
+  <button class="btn" onclick="logout()" style="background:rgba(255,255,255,0.12);color:#fff;font-size:13px;padding:7px 16px">Log out</button>
+</div>
+<div style="padding:20px;max-width:1100px;margin:0 auto;width:100%">
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px" id="dash-stats"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card"><div style="font-weight:600;font-size:15px;margin-bottom:14px">Student Logins</div><div id="dash-logins"></div></div>
+    <div class="card"><div style="font-weight:600;font-size:15px;margin-bottom:14px">Activity Results</div><div id="dash-results"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><div style="font-weight:600;font-size:15px;margin-bottom:14px">Detailed Response Log</div><div id="dash-detail"></div></div>
+</div>
+</div>
+
+<script>
+const ACTIVITIES=[
+{id:1,title:"University Campus Tour",accent:"British",gender:"Female",topic:"Campus life",
+text:"Welcome to Westbourne University. Our campus spans forty acres in the heart of the city. The main library, built in eighteen ninety two, holds over two million volumes. The student union is open from eight am to ten pm and offers catering, printing, and social spaces. The sports centre was recently renovated and now features an Olympic-sized pool. You will find the international office on the ground floor of the main building, next to the admissions desk.",
+mcqs:[{q:"How many acres does the campus span?",opts:["20","30","40","50"],ans:2},{q:"When was the main library built?",opts:["1872","1892","1902","1922"],ans:1},{q:"What floor is the international office on?",opts:["Ground","First","Second","Third"],ans:0}],
+saqs:[{q:"What facilities does the student union offer? (List at least two.)"}]},
+
+{id:2,title:"Job Interview Tips",accent:"American",gender:"Male",topic:"Career",
+text:"Landing your dream job requires preparation, confidence, and research. Before your interview, study the company's mission, recent news, and culture. Prepare answers to common questions like tell me about yourself and where do you see yourself in five years. Dress professionally and arrive ten minutes early. During the interview, make eye contact, listen carefully, and ask thoughtful questions. Follow up with a thank-you email within twenty-four hours. Employers value candidates who demonstrate genuine interest and clear communication skills.",
+mcqs:[{q:"How early should you arrive for an interview?",opts:["5 minutes","10 minutes","20 minutes","30 minutes"],ans:1},{q:"When should you send a thank-you email?",opts:["Within 12 hours","Within 24 hours","Within 48 hours","Within a week"],ans:1},{q:"What should you research about the company?",opts:["Only the salary","Only the location","Mission, news, and culture","Only the job title"],ans:2}],
+saqs:[{q:"Summarize two pieces of advice given for during the interview."}]},
+
+{id:3,title:"Climate Change Overview",accent:"British",gender:"Male",topic:"Environment",
+text:"Climate change refers to long-term shifts in global temperatures and weather patterns. While natural factors have always played a role, human activities since the industrial revolution have been the primary driver. Burning fossil fuels releases carbon dioxide, which traps heat in the atmosphere, a process known as the greenhouse effect. Consequences include rising sea levels, more frequent extreme weather events, and threats to biodiversity. International agreements like the Paris Accord aim to limit warming to one point five degrees Celsius above pre-industrial levels. Renewable energy, reforestation, and changes in consumption patterns are key strategies.",
+mcqs:[{q:"What gas is released by burning fossil fuels?",opts:["Oxygen","Nitrogen","Carbon dioxide","Methane"],ans:2},{q:"What temperature limit does the Paris Accord aim for?",opts:["1°C","1.5°C","2°C","2.5°C"],ans:1},{q:"Which of the following is a key strategy mentioned?",opts:["Nuclear expansion","Deforestation","Reforestation","Ocean drilling"],ans:2}],
+saqs:[{q:"Explain in your own words what the greenhouse effect is."}]},
+
+{id:4,title:"Digital Health and Wearables",accent:"American",gender:"Female",topic:"Technology",
+text:"Wearable health devices have transformed how individuals monitor their wellbeing. Smartwatches now track heart rate, sleep stages, blood oxygen, and even irregular heart rhythms that may indicate atrial fibrillation. Fitness trackers count steps, calories, and active minutes. Some devices can measure skin temperature to detect early signs of illness. Physicians increasingly use patient-generated data from wearables to supplement clinical assessments. However, concerns remain about data privacy, accuracy, and whether constant monitoring leads to health anxiety. The global wearable health market is expected to exceed sixty billion dollars by twenty twenty seven.",
+mcqs:[{q:"Which heart condition can smartwatches help detect?",opts:["Hypertension","Atrial fibrillation","Diabetes","Asthma"],ans:1},{q:"What is the projected wearable health market value by 2027?",opts:["$20B","$40B","$60B","$80B"],ans:2},{q:"What concern is mentioned about constant monitoring?",opts:["Battery life","Health anxiety","Cost","Screen brightness"],ans:1}],
+saqs:[{q:"List three types of data that wearables can collect, as mentioned in the recording."}]},
+
+{id:5,title:"The History of Coffee",accent:"British",gender:"Female",topic:"History",
+text:"Coffee is believed to have been discovered in Ethiopia around the ninth century, when a goat herder named Kaldi noticed his goats became unusually energetic after eating berries from a certain tree. By the fifteenth century, coffee was being cultivated and traded in Yemen. Coffeehouses, known as qahveh khaneh, spread across the Middle East and became centres of social activity. Coffee arrived in Europe in the seventeenth century and quickly became popular despite early bans by some clergy. Today, coffee is the second most traded commodity in the world after oil, with over four hundred billion cups consumed annually.",
+mcqs:[{q:"Where is coffee believed to have been discovered?",opts:["Yemen","Egypt","Ethiopia","Turkey"],ans:2},{q:"What were early coffeehouses called?",opts:["Cafés","Qahveh khaneh","Tea rooms","Bodegas"],ans:1},{q:"What is coffee ranked as a traded commodity?",opts:["First","Second","Third","Fourth"],ans:1}],
+saqs:[{q:"Who is Kaldi and what is his connection to the discovery of coffee?"}]},
+
+{id:6,title:"Effective Study Techniques",accent:"American",gender:"Male",topic:"Education",
+text:"Research in cognitive science has identified several evidence-based study strategies. Spaced repetition involves reviewing material at increasing intervals rather than cramming, which significantly improves long-term retention. The retrieval practice effect, testing yourself rather than re-reading, is one of the most powerful learning tools. Interleaving different topics during a single session improves transfer of knowledge. The Pomodoro technique breaks study into twenty-five-minute focused blocks with short breaks to maintain concentration. Elaborative interrogation, asking why and how questions, deepens understanding. Passive strategies like highlighting are the least effective according to research.",
+mcqs:[{q:"What does spaced repetition improve?",opts:["Short-term recall","Speed reading","Long-term retention","Note-taking"],ans:2},{q:"How long is a Pomodoro study block?",opts:["15 minutes","20 minutes","25 minutes","30 minutes"],ans:2},{q:"Which strategy is considered least effective?",opts:["Retrieval practice","Highlighting","Spaced repetition","Interleaving"],ans:1}],
+saqs:[{q:"Explain what 'retrieval practice' means and why it is effective."}]},
+
+{id:7,title:"Urban Architecture Trends",accent:"British",gender:"Male",topic:"Architecture",
+text:"Contemporary urban architecture is increasingly shaped by sustainability and human wellbeing. Green roofs, which are vegetated roof surfaces, reduce heat absorption and manage storm water. Biophilic design incorporates natural elements like plants, natural light, and water features into built environments to reduce stress and boost productivity. Mixed-use developments combine residential, commercial, and recreational spaces to create walkable neighbourhoods and reduce car dependency. Adaptive reuse transforms disused buildings such as old factories, warehouses, and churches into homes, offices, and cultural spaces. Smart building systems use sensors and automation to optimise energy use.",
+mcqs:[{q:"What do green roofs help manage?",opts:["Earthquakes","Storm water","Noise pollution","Air pressure"],ans:1},{q:"What is biophilic design aimed at?",opts:["Reducing costs","Reducing stress and boosting productivity","Maximising floor space","Earthquake resistance"],ans:1},{q:"What does adaptive reuse transform?",opts:["New land","Disused buildings","Underground spaces","Rooftops"],ans:1}],
+saqs:[{q:"In your own words, describe what mixed-use developments are and their benefit."}]},
+
+{id:8,title:"Nutrition and Brain Health",accent:"American",gender:"Female",topic:"Health",
+text:"The food we eat has a direct impact on cognitive function and mental health. Omega three fatty acids, found in fatty fish like salmon and in walnuts, support brain cell structure and have anti-inflammatory effects. The Mediterranean diet, rich in vegetables, legumes, whole grains, and olive oil, is associated with lower rates of cognitive decline. Ultra-processed foods high in sugar and refined carbohydrates have been linked to increased inflammation, poor memory, and higher rates of depression. Gut bacteria also influence brain chemistry through the gut-brain axis. Staying hydrated improves focus and short-term memory, as even mild dehydration impairs cognition.",
+mcqs:[{q:"Where are omega-3 fatty acids found?",opts:["Red meat and dairy","Fatty fish and walnuts","Citrus fruits","White bread"],ans:1},{q:"What diet is linked to lower cognitive decline?",opts:["Ketogenic","Carnivore","Mediterranean","Paleo"],ans:2},{q:"What does dehydration impair?",opts:["Digestion","Cognition","Muscle strength","Bone density"],ans:1}],
+saqs:[{q:"Explain the connection between gut bacteria and brain health as described."}]},
+
+{id:9,title:"The Future of Work",accent:"British",gender:"Female",topic:"Work and Society",
+text:"The nature of work is undergoing profound transformation. Automation and artificial intelligence are displacing routine tasks while creating demand for skills in analysis, creativity, and interpersonal communication. Remote and hybrid work models, accelerated by the pandemic, have changed expectations around office presence and work-life balance. The gig economy, where workers operate as independent contractors, offers flexibility but often lacks job security and benefits. Lifelong learning is becoming essential as skill requirements evolve rapidly. Organisations are investing more in upskilling programmes. Meanwhile, four-day work week trials in several countries have shown comparable productivity with improved employee wellbeing.",
+mcqs:[{q:"What skills are in increasing demand?",opts:["Routine data entry","Analysis, creativity, communication","Physical manufacturing","Paperwork management"],ans:1},{q:"What have four-day work week trials shown?",opts:["Lower productivity","Higher costs","Comparable productivity with better wellbeing","Increased absenteeism"],ans:2},{q:"What does the gig economy often lack?",opts:["Flexibility","Work variety","Job security and benefits","Technology tools"],ans:2}],
+saqs:[{q:"Summarize the main challenges mentioned for gig economy workers."}]},
+
+{id:10,title:"Ocean Exploration",accent:"American",gender:"Male",topic:"Science",
+text:"Despite covering over seventy percent of Earth's surface, more than eighty percent of the ocean remains unexplored. The deep sea, defined as below two hundred metres, is one of the least understood environments on Earth. Extreme pressure, near-freezing temperatures, and complete darkness make exploration challenging. Remote Operated Vehicles, or ROVs, have transformed deep sea research, allowing scientists to observe hydrothermal vents, bioluminescent creatures, and geological formations previously unseen. The Mariana Trench, the deepest point on Earth, reaches almost eleven thousand metres. Recent expeditions have found microplastic contamination even at these extreme depths, highlighting the global reach of human pollution.",
+mcqs:[{q:"What percentage of the ocean remains unexplored?",opts:["50%","60%","70%","80%"],ans:3},{q:"What is the deep sea defined as?",opts:["Below 100m","Below 200m","Below 500m","Below 1000m"],ans:1},{q:"What was found even at the Mariana Trench?",opts:["New fish species","Oil deposits","Microplastic contamination","Coral reefs"],ans:2}],
+saqs:[{q:"Describe two challenges that make deep sea exploration difficult."}]},
+
+{id:11,title:"Social Media and Mental Health",accent:"British",gender:"Male",topic:"Psychology",
+text:"Research into the psychological effects of social media presents a complex picture. Studies suggest that passive consumption, which means scrolling without interacting, is more negatively associated with wellbeing than active engagement such as commenting and messaging. Social comparison, particularly on image-heavy platforms, has been linked to lower self-esteem and body image concerns, especially among adolescents. On the positive side, online communities can provide support for individuals with rare conditions or those who feel isolated. Fear Of Missing Out, or FOMO, drives compulsive checking behaviours. Digital literacy education and app-based screen time limits are emerging as tools to promote healthier usage.",
+mcqs:[{q:"What type of social media use is more negatively linked to wellbeing?",opts:["Active engagement","Passive consumption","Direct messaging","Content creation"],ans:1},{q:"What does FOMO stand for?",opts:["Fear of Missing Online","Fear Of Missing Out","Feeling Of More Options","Focus On Media Output"],ans:1},{q:"What is one positive aspect of social media mentioned?",opts:["Increasing productivity","Support communities for isolated individuals","Reducing screen time","Improving sleep"],ans:1}],
+saqs:[{q:"Explain the concept of social comparison as described in the recording."}]},
+
+{id:12,title:"Microfinance and Development",accent:"American",gender:"Female",topic:"Economics",
+text:"Microfinance refers to the provision of small loans, savings accounts, and other basic financial services to low-income individuals who lack access to traditional banking. Pioneered by economist Muhammad Yunus and the Grameen Bank in Bangladesh in the nineteen seventies, microfinance has expanded to over one hundred and forty countries. The majority of microloan recipients are women, as research shows women are more likely to reinvest earnings into their families and communities. Critics argue that high interest rates, sometimes exceeding thirty percent, can trap borrowers in debt cycles. Proponents counter that access to credit itself can break cycles of poverty. The effectiveness of microfinance remains actively debated among development economists.",
+mcqs:[{q:"Who pioneered microfinance?",opts:["Jeffrey Sachs","Paul Krugman","Muhammad Yunus","Amartya Sen"],ans:2},{q:"Where was the Grameen Bank established?",opts:["India","Pakistan","Bangladesh","Nepal"],ans:2},{q:"What criticism is raised about microfinance?",opts:["Too few lenders","High interest rates causing debt","Excluding men","Limited geography"],ans:1}],
+saqs:[{q:"Why does microfinance particularly target women, according to the recording?"}]},
+
+{id:13,title:"Sleep Science",accent:"British",gender:"Female",topic:"Science",
+text:"Sleep is a biologically active process essential for physical and cognitive restoration. During sleep, the brain cycles through non-REM and REM stages approximately every ninety minutes. REM sleep, characterised by rapid eye movement and vivid dreaming, is critical for emotional processing and memory consolidation. The glymphatic system, a waste clearance network in the brain, is most active during deep sleep, flushing out proteins associated with Alzheimer's disease. Sleep deprivation impairs judgement, reaction time, and immune function. Adults generally require seven to nine hours. Consistent sleep schedules, limiting screen exposure before bed, and cool bedroom temperatures are evidence-based recommendations for improving sleep quality.",
+mcqs:[{q:"How often does the brain cycle through sleep stages?",opts:["Every 45 minutes","Every 60 minutes","Every 90 minutes","Every 120 minutes"],ans:2},{q:"What does the glymphatic system do?",opts:["Regulate breathing","Clear waste from the brain","Control heart rate","Produce dreams"],ans:1},{q:"How many hours of sleep do adults generally need?",opts:["5-7","6-8","7-9","8-10"],ans:2}],
+saqs:[{q:"What is REM sleep and why is it important?"}]},
+
+{id:14,title:"Globalisation and Culture",accent:"American",gender:"Male",topic:"Culture",
+text:"Globalisation has reshaped cultural identities in ways that are both celebrated and contested. The spread of global brands, media, and the English language has raised concerns about cultural homogenisation, meaning the flattening of diverse traditions into a uniform global culture dominated by Western values. At the same time, local cultures have shown remarkable resilience, often blending global influences with indigenous traditions in a process called glocalisation. South Korean popular culture, including K-pop, cinema, and food, offers an example of non-Western culture gaining global reach. Critics of cultural imperialism argue that economic power shapes cultural flow, while others point to the unprecedented global exchange of ideas and art as enriching.",
+mcqs:[{q:"What is cultural homogenisation?",opts:["The growth of local cultures","The flattening of cultures into one global culture","The preservation of traditions","The ban on foreign media"],ans:1},{q:"What is glocalisation?",opts:["Moving culture online","Exporting products","Blending global and local influences","Banning Western media"],ans:2},{q:"What does South Korean culture serve as an example of?",opts:["Cultural homogenisation","Western dominance","Non-Western culture gaining global reach","Language preservation"],ans:2}],
+saqs:[{q:"What is the difference between globalisation and glocalisation as described?"}]},
+
+{id:15,title:"Renewable Energy Transition",accent:"British",gender:"Male",topic:"Environment",
+text:"The global transition to renewable energy is accelerating but faces significant challenges. Solar and wind power are now the cheapest sources of electricity in history, with costs falling over ninety percent in the last decade. However, their intermittent nature, being dependent on sunshine and wind, requires solutions for energy storage and grid flexibility. Battery storage technology, particularly lithium-ion batteries, has improved dramatically but remains expensive at scale. Hydrogen, produced using surplus renewable electricity, is emerging as a long-term storage solution. Grid infrastructure in many countries needs significant investment to handle distributed energy sources. Policy support, international cooperation, and private investment are all essential to accelerate the transition.",
+mcqs:[{q:"By how much have solar and wind costs fallen in the last decade?",opts:["50%","70%","80%","90%"],ans:3},{q:"What is hydrogen used for in the energy transition?",opts:["Direct burning","Long-term energy storage","Fuel for planes only","Cooling data centres"],ans:1},{q:"What challenge do solar and wind face?",opts:["High construction costs","Intermittent generation","Lack of materials","Low capacity"],ans:1}],
+saqs:[{q:"Explain two challenges mentioned for the global shift to renewable energy."}]},
+
+{id:16,title:"Artificial Intelligence Ethics",accent:"American",gender:"Female",topic:"Technology",
+text:"As artificial intelligence becomes embedded in consequential decisions, from credit scoring to medical diagnosis and criminal sentencing, questions of fairness, accountability, and transparency have become urgent. Algorithmic bias occurs when AI systems reflect or amplify existing societal inequalities, often due to biased training data. Facial recognition technology has shown higher error rates for darker-skinned individuals, raising concerns about its use in law enforcement. Explainability, meaning the ability to understand how an AI reached a decision, is a key challenge, as many advanced models are opaque black boxes. Regulatory frameworks in the European Union aim to classify AI systems by risk level and impose stricter requirements on high-risk applications.",
+mcqs:[{q:"What causes algorithmic bias?",opts:["Hardware failures","Biased training data","Internet speed","System updates"],ans:1},{q:"What issue has facial recognition shown?",opts:["High costs","Privacy breaches","Higher error rates for darker-skinned individuals","Slow processing"],ans:2},{q:"What does the EU aim to do with its AI regulatory framework?",opts:["Ban all AI","Classify AI by risk level","Promote AI use only","Limit AI to universities"],ans:1}],
+saqs:[{q:"What is 'explainability' in AI and why does it matter?"}]},
+
+{id:17,title:"The Psychology of Motivation",accent:"British",gender:"Female",topic:"Psychology",
+text:"Motivation can be understood through two broad categories: intrinsic and extrinsic. Intrinsic motivation arises from personal interest, enjoyment, or a sense of purpose, meaning activities pursued for their own sake. Extrinsic motivation is driven by external rewards such as money, grades, or social approval. Self-Determination Theory, developed by psychologists Deci and Ryan, proposes that three core psychological needs, which are autonomy, competence, and relatedness, must be met for sustained intrinsic motivation. Over-reliance on extrinsic rewards can undermine intrinsic motivation, a phenomenon called the overjustification effect. In educational settings, fostering student autonomy and connecting learning to meaningful goals tends to improve engagement and deeper learning.",
+mcqs:[{q:"What are the three needs in Self-Determination Theory?",opts:["Money, health, rest","Autonomy, competence, relatedness","Food, shelter, belonging","Goals, skills, rewards"],ans:1},{q:"What is the overjustification effect?",opts:["Too many rewards","External rewards undermining intrinsic motivation","Setting unrealistic goals","Over-explaining tasks"],ans:1},{q:"Who developed Self-Determination Theory?",opts:["Maslow and Rogers","Freud and Jung","Deci and Ryan","Bandura and Skinner"],ans:2}],
+saqs:[{q:"In your own words, explain the difference between intrinsic and extrinsic motivation."}]},
+
+{id:18,title:"Public Health and Vaccination",accent:"American",gender:"Male",topic:"Health",
+text:"Vaccines are among the most cost-effective public health interventions ever developed. By training the immune system to recognise pathogens without causing disease, vaccines prevent infection and reduce transmission. Herd immunity, achieved when a sufficient proportion of a population is immune, protects those unable to receive vaccines, such as newborns and immunocompromised individuals. Vaccine hesitancy, driven by misinformation, historical distrust, and concerns about side effects, poses a growing challenge. The World Health Organisation has identified vaccine hesitancy as one of the ten greatest threats to global health. mRNA vaccine technology, rapidly developed for COVID nineteen, is now being explored for cancer treatment and HIV prevention.",
+mcqs:[{q:"What is herd immunity?",opts:["Everyone is vaccinated","Sufficient population immunity to protect others","Natural immunity only","Immunity from medication"],ans:1},{q:"What has the WHO listed as a top threat to global health?",opts:["Air pollution","Vaccine hesitancy","Water scarcity","Antibiotic use"],ans:1},{q:"What new use is mRNA technology being explored for?",opts:["Blood pressure","Diabetes","Cancer treatment","Malaria only"],ans:2}],
+saqs:[{q:"Why is herd immunity important for people who cannot receive vaccines?"}]},
+
+{id:19,title:"Urbanisation and Migration",accent:"British",gender:"Male",topic:"Society",
+text:"More than half of the world's population now lives in cities, a figure expected to reach two-thirds by twenty fifty. Urbanisation is driven by economic opportunity, access to services, and the decline of agricultural employment. Rapid urban growth in developing regions creates pressure on infrastructure, housing, and sanitation. Informal settlements, often called slums, house over a billion people worldwide, many lacking secure tenure. Internal migration, from rural to urban areas, differs from international migration but shares common drivers: seeking better livelihoods and escaping poverty or conflict. Smart city technologies, including sensors, data analytics, and connected infrastructure, are being piloted to improve urban management and quality of life.",
+mcqs:[{q:"What proportion of the world will live in cities by 2050?",opts:["Half","Two-thirds","Three-quarters","One-third"],ans:1},{q:"What are informal settlements also called?",opts:["Suburbs","Districts","Slums","Communes"],ans:2},{q:"How many people live in informal settlements?",opts:["500 million","750 million","Over 1 billion","2 billion"],ans:2}],
+saqs:[{q:"What are two causes of urbanisation mentioned in the recording?"}]},
+
+{id:20,title:"Language Learning Strategies",accent:"American",gender:"Female",topic:"Education",
+text:"Successful language learners tend to share certain strategies and mindsets. Comprehensible input, meaning exposure to language slightly above your current level, is central to natural acquisition according to linguist Stephen Krashen. Regular exposure to authentic materials such as podcasts, films, and news builds vocabulary and intuition for natural usage. Output, including speaking and writing, helps learners notice gaps in their knowledge and builds fluency. Deliberate vocabulary study using spaced repetition tools can accelerate lexical growth significantly. Finding a language exchange partner provides both input and output in a communicative context. Crucially, reducing anxiety and embracing errors as learning opportunities are psychological factors that distinguish successful learners.",
+mcqs:[{q:"What concept did linguist Stephen Krashen propose?",opts:["Output hypothesis","Comprehensible input","Flashcard method","Silent period theory"],ans:1},{q:"What does deliberate vocabulary study with spaced repetition do?",opts:["Slows learning","Accelerates lexical growth","Replaces conversation","Improves grammar only"],ans:1},{q:"What psychological factor helps distinguish successful learners?",opts:["Strict discipline","Perfect pronunciation","Embracing errors as learning opportunities","Avoiding mistakes"],ans:2}],
+saqs:[{q:"Summarize two strategies for language learning mentioned in this recording."}]}
+];
+
+const DB={
+  students:JSON.parse(localStorage.getItem('fsm_students')||'{}'),
+  sessions:JSON.parse(localStorage.getItem('fsm_sessions')||'[]'),
+  results:JSON.parse(localStorage.getItem('fsm_results')||'[]'),
+  save(){localStorage.setItem('fsm_students',JSON.stringify(this.students));localStorage.setItem('fsm_sessions',JSON.stringify(this.sessions));localStorage.setItem('fsm_results',JSON.stringify(this.results));}
+};
+
+let currentUser=null,currentActivity=null,timerInterval=null,timeLeft=600,actStart=null;
+let allVoices=[],britishVoices=[],americanVoices=[];
+let currentUtterance=null,isPlaying=false,isPaused=false;
+let speechDuration=0,speechElapsed=0,speechTick=null;
+
+function loadVoices(){
+  allVoices=window.speechSynthesis.getVoices();
+  britishVoices=allVoices.filter(v=>v.lang==='en-GB'||(v.lang.startsWith('en')&&(v.name.toLowerCase().includes('uk')||v.name.toLowerCase().includes('british'))));
+  americanVoices=allVoices.filter(v=>v.lang==='en-US');
+  if(britishVoices.length===0) britishVoices=allVoices.filter(v=>v.lang.startsWith('en'));
+  if(americanVoices.length===0) americanVoices=allVoices.filter(v=>v.lang.startsWith('en'));
+  const total=allVoices.filter(v=>v.lang.startsWith('en')).length;
+  const vs=document.getElementById('voice-status');
+  if(vs) vs.textContent=total>0?`${total} English voice${total>1?'s':''} available`:'No voices found — check browser settings';
+  const vn=document.getElementById('voice-notice');
+  if(vn){
+    if(total===0){vn.style.display='block';vn.textContent='⚠ No speech voices detected in your browser. Please use Chrome or Edge for best results.';}
+    else{vn.style.display='none';}
+  }
+}
+
+window.speechSynthesis.onvoiceschanged=loadVoices;
+loadVoices();
+
+function pickVoice(accent,gender){
+  const pool=accent==='British'?britishVoices:americanVoices;
+  const g=gender.toLowerCase();
+  const gendered=pool.filter(v=>{
+    const n=v.name.toLowerCase();
+    if(g==='female') return n.includes('female')||n.includes('samantha')||n.includes('victoria')||n.includes('karen')||n.includes('moira')||n.includes('kate')||n.includes('fiona')||n.includes('tessa')||n.includes('zira')||n.includes('hazel')||n.includes('susan')||n.includes('alice');
+    else return n.includes('male')||n.includes('daniel')||n.includes('david')||n.includes('thomas')||n.includes('oliver')||n.includes('fred')||n.includes('alex')||n.includes('mark')||n.includes('james')||n.includes('george');
+  });
+  if(gendered.length>0) return gendered[0];
+  if(pool.length>0) return pool[gender==='Female'?0:Math.min(1,pool.length-1)];
+  return allVoices.find(v=>v.lang.startsWith('en'))||allVoices[0]||null;
+}
+
+function speakText(text,accent,gender,onEnd,onProgress){
+  stopSpeech();
+  if(!window.speechSynthesis){if(onEnd)onEnd();return;}
+  const utter=new SpeechSynthesisUtterance(text);
+  const voice=pickVoice(accent,gender);
+  if(voice) utter.voice=voice;
+  utter.rate=0.88;
+  utter.pitch=gender==='Female'?1.05:0.9;
+  utter.volume=1;
+  currentUtterance=utter;
+  isPlaying=true;isPaused=false;
+  const wordCount=text.split(' ').length;
+  const estDuration=(wordCount/2.5)*1000;
+  speechDuration=estDuration;speechElapsed=0;
+  if(speechTick) clearInterval(speechTick);
+  speechTick=setInterval(()=>{
+    if(!isPaused){speechElapsed=Math.min(speechElapsed+200,speechDuration);if(onProgress) onProgress(speechElapsed/speechDuration);}
+    if(speechElapsed>=speechDuration){clearInterval(speechTick);}
+  },200);
+  utter.onend=()=>{isPlaying=false;isPaused=false;if(speechTick)clearInterval(speechTick);if(onProgress)onProgress(1);if(onEnd)onEnd();};
+  utter.onerror=()=>{isPlaying=false;if(speechTick)clearInterval(speechTick);if(onEnd)onEnd();};
+  window.speechSynthesis.speak(utter);
+}
+
+function stopSpeech(){
+  window.speechSynthesis.cancel();
+  isPlaying=false;isPaused=false;
+  if(speechTick){clearInterval(speechTick);speechTick=null;}
+  currentUtterance=null;
+}
+
+function pauseSpeech(){
+  if(isPlaying&&!isPaused){window.speechSynthesis.pause();isPaused=true;}
+}
+function resumeSpeech(){
+  if(isPaused){window.speechSynthesis.resume();isPaused=false;}
+}
+
+function switchTab(tab){
+  document.getElementById('student-login').style.display=tab==='student'?'block':'none';
+  document.getElementById('teacher-login').style.display=tab==='teacher'?'block':'none';
+  ['student','teacher'].forEach(t=>{
+    const btn=document.getElementById('tab-'+t);
+    btn.style.background=tab===t?'#fff':'rgba(255,255,255,0.15)';
+    btn.style.color=tab===t?'#0d2137':'#fff';
+    btn.style.border=tab===t?'none':'1.5px solid rgba(255,255,255,0.3)';
+  });
+}
+function clearErr(){document.getElementById('student-err').textContent='';}
+
+function studentLogin(){
+  const email=document.getElementById('student-email').value.trim().toLowerCase();
+  if(!email.endsWith('@stu.fsm.edu.tr')){document.getElementById('student-err').textContent='Please use your @stu.fsm.edu.tr email address.';return;}
+  currentUser=email;
+  if(!DB.students[email]) DB.students[email]={email,logins:[]};
+  DB.students[email].logins.push({time:new Date().toISOString()});
+  DB.sessions.push({email,loginTime:new Date().toISOString()});
+  DB.save();
+  document.getElementById('student-welcome').textContent=email;
+  showScreen('student');
+  renderActivities();
+  loadVoices();
+}
+function teacherLogin(){
+  const u=document.getElementById('teacher-user').value.trim();
+  const p=document.getElementById('teacher-pass').value.trim();
+  if(u==='fsmteacher'&&p==='1234'){showScreen('teacher');renderDashboard();}
+  else document.getElementById('teacher-err').textContent='Incorrect credentials.';
+}
+function showScreen(n){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+n).classList.add('active');}
+function logout(){stopSpeech();if(timerInterval)clearInterval(timerInterval);currentUser=null;showScreen('login');}
+
+function renderActivities(){
+  const grid=document.getElementById('activity-grid');
+  const accentColor={'British':'#1a56db','American':'#0891b2'};
+  grid.innerHTML=ACTIVITIES.map(a=>{
+    const res=DB.results.find(r=>r.email===currentUser&&r.actId===a.id);
+    return `<div class="card" style="cursor:pointer;transition:transform .15s,box-shadow .15s" onclick="startActivity(${a.id})" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 16px rgba(0,0,0,0.08)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <span style="font-size:22px;font-weight:700;color:#e2e8f0">${String(a.id).padStart(2,'0')}</span>
+        ${res?'<span class="badge badge-green">✓ Done</span>':'<span class="badge badge-blue">Open</span>'}
+      </div>
+      <div style="font-weight:600;font-size:14px;margin-bottom:8px;line-height:1.4">${a.title}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <span class="badge" style="background:${accentColor[a.accent]}18;color:${accentColor[a.accent]};font-size:11px">${a.accent}</span>
+        <span class="badge badge-teal" style="font-size:11px">${a.gender}</span>
+        <span style="font-size:11px;color:var(--c-muted)">⏱ 10 min</span>
+      </div>
+      ${res?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--c-border);font-size:12px;color:var(--c-muted)">Score: <strong>${res.score}/${res.total}</strong> · ${Math.round(res.timeSpent/60)} min</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function startActivity(id){
+  stopSpeech();
+  currentActivity=ACTIVITIES.find(a=>a.id===id);
+  actStart=Date.now();timeLeft=600;
+  document.getElementById('act-title').textContent=`Activity ${id}: ${currentActivity.title}`;
+  document.getElementById('activity-content').innerHTML=buildActivityHTML(currentActivity);
+  showScreen('activity');
+  startTimer();
+}
+
+function buildActivityHTML(act){
+  const mcqsHTML=act.mcqs.map((q,i)=>`
+    <div style="margin-bottom:14px;padding:14px;background:#f8fafc;border-radius:10px;border:1px solid var(--c-border)">
+      <div style="font-weight:500;margin-bottom:10px;font-size:14px">${i+1}. ${q.q}</div>
+      ${q.opts.map((o,j)=>`<label style="display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:5px;border-radius:7px;cursor:pointer;border:1.5px solid var(--c-border);background:#fff;transition:all .1s" onmouseover="if(!this.querySelector('input').checked)this.style.borderColor='#1a56db'" onmouseout="if(!this.querySelector('input').checked)this.style.borderColor='var(--c-border)'">
+        <input type="radio" name="mcq${i}" value="${j}" style="width:16px;height:16px;accent-color:#1a56db" onchange="highlightOpt(this,'mcq${i}')"><span style="font-size:13px">${o}</span>
+      </label>`).join('')}
+    </div>`).join('');
+  const saqsHTML=act.saqs.map((q,i)=>`
+    <div style="margin-bottom:14px">
+      <div style="font-weight:500;margin-bottom:8px;font-size:14px">${q.q}</div>
+      <textarea id="saq${i}" rows="4" placeholder="Write your answer here..." style="resize:vertical;font-size:13px"></textarea>
+    </div>`).join('');
+
+  return `
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:10px">
+        <div>
+          <div style="font-weight:600;font-size:16px">${act.title}</div>
+          <div style="color:var(--c-muted);font-size:12px;margin-top:2px">${act.accent} Accent · ${act.gender} Voice · ${act.topic}</div>
+        </div>
+      </div>
+
+      <div class="audio-player" id="audio-player-${act.id}">
+        <div style="font-size:12px;font-weight:600;color:#0369a1;margin-bottom:12px;display:flex;align-items:center;gap:6px">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0369a1" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          Audio Player — ${act.accent} · ${act.gender}
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <button class="play-btn" id="play-btn-${act.id}" onclick="togglePlay(${act.id})" title="Play / Pause">
+            <span id="play-icon-${act.id}">▶</span>
+          </button>
+          <div style="flex:1">
+            <div class="progress-track" id="track-${act.id}" onclick="seekAudio(event,${act.id})">
+              <div class="progress-fill" id="fill-${act.id}" style="width:0%"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:4px">
+              <span style="font-size:11px;color:#0369a1" id="elapsed-${act.id}">0:00</span>
+              <span style="font-size:11px;color:#0369a1" id="total-${act.id}">—</span>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="replayAudio(${act.id})" style="font-size:12px;padding:6px 12px">↺ Replay</button>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span style="font-size:12px;color:#0369a1;font-weight:500">Speed:</span>
+          ${[0.75,1,1.25].map(r=>`<button onclick="setRate(${r},${act.id})" id="rate-${r}-${act.id}" class="voice-btn ${r===1?'selected':''}" style="padding:4px 12px;font-size:12px">${r}x</button>`).join('')}
+        </div>
+
+        <div id="play-status-${act.id}" style="font-size:12px;color:#0369a1;margin-top:8px;min-height:16px"></div>
+      </div>
+
+      <div style="background:#fefce8;border:1px solid #fde68a;border-radius:8px;padding:10px 14px;font-size:13px;color:#92400e;margin-top:12px">
+        <strong>Task:</strong> Listen and take notes. Answer all questions below. 10 minutes total.
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div style="font-weight:600;margin-bottom:12px;color:#1a56db;font-size:14px">📝 Note-Taking Space</div>
+      <textarea id="notes-area" rows="5" placeholder="Take notes while listening... key ideas, names, numbers, details" style="resize:vertical;font-size:13px;background:#fffbeb;border-color:#fde68a"></textarea>
+      <div style="margin-top:10px">
+        <button class="btn btn-secondary btn-sm" onclick="toggleTranscript(${act.id})" style="font-size:12px">Show/Hide Transcript</button>
+        <div id="transcript-${act.id}" style="display:none;margin-top:10px;font-size:13px;line-height:1.8;color:var(--c-text);padding:14px;background:#f8fafc;border-radius:8px;border:1px solid var(--c-border)">${act.text}</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div style="font-weight:600;margin-bottom:14px;font-size:14px">Part A — Multiple Choice</div>
+      ${mcqsHTML}
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div style="font-weight:600;margin-bottom:14px;font-size:14px">Part B — Short Answer</div>
+      ${saqsHTML}
+    </div>
+    <div style="text-align:center;padding:10px 0 20px">
+      <button class="btn btn-primary" style="padding:12px 40px;font-size:15px" onclick="submitActivity()">Submit Activity</button>
+    </div>`;
+}
+
+let actRate=1;
+function setRate(r,id){
+  actRate=r;
+  [0.75,1,1.25].forEach(x=>{
+    const b=document.getElementById(`rate-${x}-${id}`);
+    if(b){b.className='voice-btn'+(x===r?' selected':'');}
+  });
+}
+
+function updatePlayerUI(id,progress,status){
+  const fill=document.getElementById('fill-'+id);
+  const elapsed=document.getElementById('elapsed-'+id);
+  const st=document.getElementById('play-status-'+id);
+  if(fill) fill.style.width=(progress*100).toFixed(1)+'%';
+  if(elapsed){
+    const s=Math.round(progress*(speechDuration/1000));
+    elapsed.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  }
+  if(st&&status) st.textContent=status;
+}
+
+function togglePlay(id){
+  const act=ACTIVITIES.find(a=>a.id===id);
+  if(!act) return;
+  const icon=document.getElementById('play-icon-'+id);
+  const btn=document.getElementById('play-btn-'+id);
+  const totalEl=document.getElementById('total-'+id);
+  const st=document.getElementById('play-status-'+id);
+
+  if(!isPlaying&&!isPaused){
+    if(icon) icon.textContent='⏸';
+    if(st) st.textContent='Playing…';
+    const wordCount=act.text.split(' ').length;
+    const estSec=Math.round(wordCount/2.2);
+    if(totalEl) totalEl.textContent=`${Math.floor(estSec/60)}:${String(estSec%60).padStart(2,'0')}`;
+    speakText(act.text,act.accent,act.gender,
+      ()=>{if(icon)icon.textContent='▶';if(st)st.textContent='Finished — press Replay to listen again';},
+      (p)=>{updatePlayerUI(id,p,'');}
+    );
+    if(currentUtterance) currentUtterance.rate=actRate;
+  } else if(isPlaying&&!isPaused){
+    pauseSpeech();
+    if(icon) icon.textContent='▶';
+    if(st) st.textContent='Paused';
+  } else if(isPaused){
+    resumeSpeech();
+    if(icon) icon.textContent='⏸';
+    if(st) st.textContent='Playing…';
+  }
+}
+
+function replayAudio(id){
+  stopSpeech();
+  const fill=document.getElementById('fill-'+id);
+  const elapsed=document.getElementById('elapsed-'+id);
+  const icon=document.getElementById('play-icon-'+id);
+  if(fill) fill.style.width='0%';
+  if(elapsed) elapsed.textContent='0:00';
+  if(icon) icon.textContent='▶';
+  setTimeout(()=>togglePlay(id),100);
+}
+
+function seekAudio(e,id){
+  const track=document.getElementById('track-'+id);
+  if(!track||!isPlaying) return;
+}
+
+function toggleTranscript(id){
+  const t=document.getElementById('transcript-'+id);
+  if(t) t.style.display=t.style.display==='none'?'block':'none';
+}
+
+function highlightOpt(input,name){
+  document.querySelectorAll(`input[name="${name}"]`).forEach(r=>{
+    const lbl=r.closest('label');
+    lbl.style.borderColor=r.checked?'#1a56db':'var(--c-border)';
+    lbl.style.background=r.checked?'#eff6ff':'#fff';
+  });
+}
+
+function startTimer(){
+  if(timerInterval) clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval=setInterval(()=>{timeLeft--;updateTimerDisplay();if(timeLeft<=0){clearInterval(timerInterval);autoSubmit();}},1000);
+}
+function updateTimerDisplay(){
+  const m=Math.floor(timeLeft/60),s=timeLeft%60;
+  const box=document.getElementById('timer-box');
+  if(!box) return;
+  box.textContent=`${m}:${String(s).padStart(2,'0')}`;
+  box.style.background=timeLeft<=60?'#dc2626':timeLeft<=180?'#d97706':'#1e40af';
+}
+function autoSubmit(){stopSpeech();submitActivity(true);}
+
+function submitActivity(auto=false){
+  stopSpeech();
+  if(timerInterval) clearInterval(timerInterval);
+  const act=currentActivity;
+  const timeSpent=Math.round((Date.now()-actStart)/1000);
+  let score=0;
+  const mcqAnswers=act.mcqs.map((q,i)=>{
+    const sel=document.querySelector(`input[name="mcq${i}"]:checked`);
+    const chosen=sel?parseInt(sel.value):null;
+    if(chosen===q.ans) score++;
+    return {q:q.q,chosen:chosen!==null?act.mcqs[i].opts[chosen]:'(no answer)',correct:chosen===q.ans};
+  });
+  const saqAnswers=act.saqs.map((q,i)=>({q:q.q,answer:(document.getElementById('saq'+i)||{}).value||''}));
+  const notes=(document.getElementById('notes-area')||{}).value||'';
+  const result={email:currentUser,actId:act.id,actTitle:act.title,submittedAt:new Date().toISOString(),timeSpent,score,total:act.mcqs.length,completed:true,auto,mcqAnswers,saqAnswers,notes};
+  const idx=DB.results.findIndex(r=>r.email===currentUser&&r.actId===act.id);
+  if(idx>=0) DB.results[idx]=result; else DB.results.push(result);
+  DB.save();
+  document.getElementById('activity-content').innerHTML=`
+    <div class="card" style="text-align:center;padding:40px 20px">
+      <div style="font-size:48px;margin-bottom:16px">${score===act.mcqs.length?'🏆':score>=act.mcqs.length*0.7?'👍':'📝'}</div>
+      <div style="font-size:22px;font-weight:600;margin-bottom:8px">${auto?"Time's up! Auto-submitted.":"Activity Submitted!"}</div>
+      <div style="color:var(--c-muted);margin-bottom:20px">MCQ Score: <strong style="color:var(--c-text)">${score} / ${act.mcqs.length}</strong> · ${Math.round(timeSpent/60)} min ${timeSpent%60}s spent</div>
+      <div style="display:inline-flex;flex-direction:column;gap:6px;text-align:left;background:#f8fafc;border-radius:10px;padding:14px 20px;margin-bottom:24px">
+        ${mcqAnswers.map(a=>`<div style="font-size:13px">${a.correct?'✅':'❌'} ${a.q.substring(0,55)}</div>`).join('')}
+      </div><br>
+      <button class="btn btn-primary" onclick="goBack()">Back to Activities</button>
+    </div>`;
+}
+function goBack(){showScreen('student');renderActivities();}
+function exitActivity(){stopSpeech();if(timerInterval)clearInterval(timerInterval);showScreen('student');renderActivities();}
+
+function renderDashboard(){
+  const ts=Object.keys(DB.students).length,tl=DB.sessions.length,tr=DB.results.length;
+  const avg=tr?Math.round(DB.results.reduce((s,r)=>s+(r.score/r.total)*100,0)/tr):0;
+  document.getElementById('dash-stats').innerHTML=[
+    {l:'Total Students',v:ts,c:'#1a56db'},{l:'Total Logins',v:tl,c:'#0891b2'},
+    {l:'Activities Done',v:tr,c:'#15803d'},{l:'Avg Score',v:avg+'%',c:'#b45309'}
+  ].map(s=>`<div style="background:#fff;border:1px solid var(--c-border);border-radius:10px;padding:16px;border-top:3px solid ${s.c}"><div style="font-size:13px;color:var(--c-muted);margin-bottom:6px">${s.l}</div><div style="font-size:26px;font-weight:600;color:${s.c}">${s.v}</div></div>`).join('');
+  document.getElementById('dash-logins').innerHTML=DB.sessions.length?DB.sessions.slice().reverse().slice(0,20).map(s=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--c-border);font-size:13px"><span style="font-weight:500">${s.email.split('@')[0]}</span><span style="color:var(--c-muted)">${new Date(s.loginTime).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'})}</span></div>`).join(''):'<div style="color:var(--c-muted);font-size:13px">No logins yet.</div>';
+  document.getElementById('dash-results').innerHTML=DB.results.length?DB.results.slice().reverse().slice(0,20).map(r=>`<div style="padding:9px 0;border-bottom:1px solid var(--c-border);font-size:13px"><div style="display:flex;justify-content:space-between;margin-bottom:2px"><span style="font-weight:500">${r.email.split('@')[0]}</span><span class="badge ${r.score===r.total?'badge-green':r.score>=r.total*0.7?'badge-blue':'badge-amber'}">${r.score}/${r.total}</span></div><div style="color:var(--c-muted)">${r.actTitle} · ${Math.round(r.timeSpent/60)}m</div></div>`).join(''):'<div style="color:var(--c-muted);font-size:13px">No activity results yet.</div>';
+  document.getElementById('dash-detail').innerHTML=DB.results.length?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr style="background:#f8fafc;border-bottom:2px solid var(--c-border)">${['Student','Activity','Score','Time','Status','Short Answer'].map(h=>`<th style="text-align:left;padding:10px 12px;font-weight:600;color:var(--c-muted)">${h}</th>`).join('')}</tr></thead><tbody>${DB.results.slice().reverse().map(r=>`<tr style="border-bottom:1px solid var(--c-border)"><td style="padding:10px 12px">${r.email.split('@')[0]}</td><td style="padding:10px 12px">${r.actTitle}</td><td style="padding:10px 12px;font-weight:600">${r.score}/${r.total}</td><td style="padding:10px 12px">${Math.round(r.timeSpent/60)}m ${r.timeSpent%60}s</td><td style="padding:10px 12px">${r.auto?'<span class="badge badge-amber">Timed out</span>':'<span class="badge badge-green">Submitted</span>'}</td><td style="padding:10px 12px;font-size:12px;color:var(--c-muted);max-width:180px">${r.saqAnswers&&r.saqAnswers[0]?r.saqAnswers[0].answer.substring(0,80)+(r.saqAnswers[0].answer.length>80?'...':''):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<div style="color:var(--c-muted);font-size:13px">No detailed records yet.</div>';
+}
+</script>
